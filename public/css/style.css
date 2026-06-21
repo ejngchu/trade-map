@@ -1,0 +1,180 @@
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6fa;
+    color: #2d3436;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 24px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .header h1 { font-size: 24px; margin-bottom: 6px; }
+  .header .subtitle { font-size: 14px; opacity: 0.9; }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 40px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .stat-card .label { font-size: 13px; color: #7f8c8d; margin-bottom: 8px; }
+  .stat-card .value { font-size: 28px; font-weight: 600; color: #2d3436; }
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+  }
+  .category-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    border-color: #667eea;
+  }
+  .category-card h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: #2d3436;
+  }
+  .category-card .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .mini-stat {
+    text-align: center;
+    padding: 8px;
+    background: #f8f9fb;
+    border-radius: 8px;
+  }
+  .mini-stat .num { font-size: 18px; font-weight: 600; }
+  .mini-stat .lbl { font-size: 11px; color: #7f8c8d; margin-top: 2px; }
+  .category-card .products {
+    font-size: 12px;
+    color: #7f8c8d;
+    line-height: 1.6;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 24px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid #667eea;
+  }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+  }
+  .chart { width: 100%; height: 480px; margin-top: 16px; }
+  .controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #5a6fd8; }
+  .btn.secondary { background: #ecf0f1; color: #2d3436; }
+  .btn.secondary:hover { background: #dfe6e9; }
+  .filter-label { font-size: 14px; color: #7f8c8d; font-weight: 500; }
+  select {
+    padding: 8px 12px;
+    border: 1px solid #dfe6e9;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+    min-width: 160px;
+  }
+  select:focus { outline: none; border-color: #667eea; }
+  .index-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    background: #e8f4fd;
+    color: #1976d2;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-left: 8px;
+  }
+  .table-wrapper { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ecf0f1;
+  }
+  th { background: #f8f9fb; font-weight: 600; color: #636e72; }
+  tr { cursor: pointer; transition: background 0.15s; }
+  tr:hover { background: #f0f4ff; }
+  tr.highlighted { background: #fff3e0 !important; box-shadow: inset 0 0 0 2px #ff9800; }
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-buy { background: #e8f5e9; color: #2e7d32; }
+  .tag-sell { background: #ffebee; color: #c62828; }
+  .tag-other { background: #e3f2fd; color: #1565c0; }
+  .positive { color: #2e7d32; font-weight: 500; }
+  .negative { color: #c62828; font-weight: 500; }
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: #7f8c8d;
+  }
+  .data-source {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-left: auto;
+  }
+  .data-source a { color: #667eea; }

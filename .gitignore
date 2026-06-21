@@ -29,3 +29,12 @@ Thumbs.db
 
 # ========== TRAE 工作文档（本地参考，不提交到远程） ==========
 .trae/documents/
+
+# ========== 意外生成的文件（请勿提交） ==========
+indices.json
+*.bak.*
+compute_stats.py
+fetch_main.py
+fetch_valuation.py
+migrate_db.py
+public/indices.html
