@@ -1,0 +1,18 @@
+{
+  "name": "trade-map",
+  "version": "1.0.0",
+  "description": "投资交易可视化工具：按标的分类，在指数曲线上标记交易点位",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.19.2",
+    "node-cron": "^4.3.0"
+  },
+  "devDependencies": {
+    "pm2": "^7.0.1"
+  }
+}

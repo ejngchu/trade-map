@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>投资交易可视化</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6fa;
+    color: #2d3436;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 24px 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .header h1 { font-size: 24px; margin-bottom: 6px; }
+  .header .subtitle { font-size: 14px; opacity: 0.9; }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 40px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .stat-card .label { font-size: 13px; color: #7f8c8d; margin-bottom: 8px; }
+  .stat-card .value { font-size: 28px; font-weight: 600; color: #2d3436; }
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+  }
+  .category-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    border-color: #667eea;
+  }
+  .category-card h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: #2d3436;
+  }
+  .category-card .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .mini-stat {
+    text-align: center;
+    padding: 8px;
+    background: #f8f9fb;
+    border-radius: 8px;
+  }
+  .mini-stat .num { font-size: 18px; font-weight: 600; }
+  .mini-stat .lbl { font-size: 11px; color: #7f8c8d; margin-top: 2px; }
+  .category-card .products {
+    font-size: 12px;
+    color: #7f8c8d;
+    line-height: 1.6;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 24px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid #667eea;
+  }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+  }
+  .chart { width: 100%; height: 480px; margin-top: 16px; }
+  .controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #5a6fd8; }
+  .btn.secondary { background: #ecf0f1; color: #2d3436; }
+  .btn.secondary:hover { background: #dfe6e9; }
+  .filter-label { font-size: 14px; color: #7f8c8d; font-weight: 500; }
+  select {
+    padding: 8px 12px;
+    border: 1px solid #dfe6e9;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+    min-width: 160px;
+  }
+  select:focus { outline: none; border-color: #667eea; }
+  .index-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    background: #e8f4fd;
+    color: #1976d2;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-left: 8px;
+  }
+  .table-wrapper { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ecf0f1;
+  }
+  th { background: #f8f9fb; font-weight: 600; color: #636e72; }
+  tr { cursor: pointer; transition: background 0.15s; }
+  tr:hover { background: #f0f4ff; }
+  tr.highlighted { background: #fff3e0 !important; box-shadow: inset 0 0 0 2px #ff9800; }
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-buy { background: #e8f5e9; color: #2e7d32; }
+  .tag-sell { background: #ffebee; color: #c62828; }
+  .tag-other { background: #e3f2fd; color: #1565c0; }
+  .positive { color: #2e7d32; font-weight: 500; }
+  .negative { color: #c62828; font-weight: 500; }
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: #7f8c8d;
+  }
+  .data-source {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-left: auto;
+  }
+  .data-source a { color: #667eea; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>投资交易可视化</h1>
+  <div class="subtitle">按标的分类，在指数曲线上标记交易点位</div>
+</div>
+
+<div class="container">
+  <div id="summary"></div>
+
+  <h2 class="section-title">分类详情</h2>
+  <div class="section">
+    <div class="controls">
+      <div class="control-group">
+        <span class="filter-label">选择组合：</span>
+        <select id="categorySelect"></select>
+      </div>
+      <div class="control-group">
+        <span class="filter-label">对比指数：</span>
+        <select id="indexSelect"></select>
+      </div>
+      <button class="btn" onclick="refreshData()">刷新数据</button>
+      <span class="data-source" id="dataSource"></span>
+    </div>
+    <div id="detailChart" class="chart"></div>
+    <div id="tradeTable"></div>
+  </div>
+</div>
+
+<script>
+// 支持的指数列表（从后端动态加载）
+let INDEX_LIST = [];
+
+let summaryData = null;
+let detailChart = null;
+let currentTradeData = null;  // 当前交易的完整数据，用于点击同步
+let selectedTradeIndex = null; // 当前高亮的交易索引
+
+// 初始化指数选择器（从 /api/index-list 动态获取）
+async function initIndexSelect() {
+  try {
+    const resp = await fetch('/api/index-list');
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data) && data.length > 0) {
+        INDEX_LIST = data;
+      }
+    }
+  } catch (e) {
+    console.warn('获取指数列表失败，使用默认列表', e);
+  }
+  if (INDEX_LIST.length === 0) {
+    INDEX_LIST = [
+      { name: '上证指数', code: '1.000001' },
+      { name: '科创50', code: '1.000688' },
+      { name: '创业板指', code: '0.399006' },
+      { name: '沪深300', code: '1.000300' },
+      { name: '中证500', code: '1.000905' },
+      { name: '中证1000', code: '1.000852' },
+      { name: '上证50', code: '1.000016' },
+      { name: '深证成指', code: '0.399001' },
+    ];
+  }
+  const select = document.getElementById('indexSelect');
+  select.innerHTML = INDEX_LIST.map(idx =>
+    `<option value="${idx.code}">${idx.name}</option>`
+  ).join('');
+}
+
+async function loadSummary() {
+  try {
+    const resp = await fetch('/api/summary');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    summaryData = await resp.json();
+    if (!summaryData || !summaryData.categories || summaryData.categories.length === 0) {
+      document.getElementById('summary').innerHTML = '<div class="loading">暂无交易数据</div>';
+      return;
+    }
+    // 显示飞书连接警告
+    if (summaryData.dataStale) {
+      showWarning('飞书数据获取失败，显示的是 5 分钟前的缓存数据，请检查网络或 lark-cli 授权');
+    }
+    renderSummary();
+  } catch (e) {
+    console.error('加载数据失败:', e);
+    document.getElementById('summary').innerHTML = '<div class="loading">加载数据失败: ' + e.message + '</div>';
+  }
+}
+
+function showWarning(msg) {
+  // 避免重复警告
+  if (document.getElementById('staleWarning')) return;
+  const div = document.createElement('div');
+  div.id = 'staleWarning';
+  div.style.cssText = 'background:#fff3e0;color:#e65100;padding:12px 20px;border-radius:8px;margin-bottom:16px;border-left:4px solid #ff9800;font-size:14px;';
+  div.textContent = '⚠ ' + msg;
+  const summary = document.getElementById('summary');
+  if (summary) summary.prepend(div);
+}
+
+function renderSummary() {
+  const stats = summaryData.categoryStats || [];
+  const totalBuy = stats.reduce((s, c) => s + (c.totalBuy || 0), 0);
+  const totalSell = stats.reduce((s, c) => s + (c.totalSell || 0), 0);
+  const totalProfit = stats.reduce((s, c) => s + (c.totalProfit || 0), 0);
+
+  const html = `
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">总交易笔数</div>
+        <div class="value">${summaryData.totalTrades}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">组合分类数</div>
+        <div class="value">${summaryData.totalCategories}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">累计买入金额</div>
+        <div class="value positive">¥${totalBuy.toFixed(0)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">累计卖出金额</div>
+        <div class="value negative">¥${totalSell.toFixed(0)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">累计交易收益</div>
+        <div class="value ${totalProfit >= 0 ? 'positive' : 'negative'}">¥${totalProfit.toFixed(0)}</div>
+      </div>
+    </div>
+    <h2 class="section-title">组合分类</h2>
+    <div class="category-grid">
+      ${stats.map(c => `
+        <div class="category-card" data-category="${c.name.replace(/"/g, '&quot;')}">
+          <h3>${c.name}</h3>
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="num">${c.tradeCount || 0}</div>
+              <div class="lbl">交易数</div>
+            </div>
+            <div class="mini-stat">
+              <div class="num positive">¥${(c.totalBuy || 0).toFixed(0)}</div>
+              <div class="lbl">买入</div>
+            </div>
+            <div class="mini-stat">
+              <div class="num ${(c.totalProfit || 0) >= 0 ? 'positive' : 'negative'}">¥${(c.totalProfit || 0).toFixed(0)}</div>
+              <div class="lbl">收益</div>
+            </div>
+          </div>
+          <div class="products">
+            <strong>标的：</strong>${(c.products || []).map(p => p.name).filter(Boolean).join('、') || '暂无'}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('summary').innerHTML = html;
+
+  // 填充组合选择器
+  const categorySelect = document.getElementById('categorySelect');
+  categorySelect.innerHTML = (summaryData.categories || []).map(c =>
+    `<option value="${c}">${c}</option>`
+  ).join('');
+  categorySelect.onchange = () => {
+    const idxCode = document.getElementById('indexSelect').value;
+    selectCategory(categorySelect.value, idxCode);
+  };
+
+  // 指数选择器变更事件
+  const indexSelect = document.getElementById('indexSelect');
+  indexSelect.onchange = () => {
+    const catName = categorySelect.value;
+    selectCategory(catName, indexSelect.value);
+  };
+
+  // 分类卡片点击事件委托
+  document.getElementById('summary').addEventListener('click', (e) => {
+    const card = e.target.closest('.category-card');
+    if (card) {
+      const catName = card.dataset.category;
+      if (catName) {
+        const idxCode = document.getElementById('indexSelect').value;
+        selectCategory(catName, idxCode);
+      }
+    }
+  });
+}
+
+function getTagClass(dir) {
+  if (dir.includes('买入') || dir.includes('定投')) return 'tag tag-buy';
+  if (dir.includes('卖出') || dir.includes('分红')) return 'tag tag-sell';
+  return 'tag tag-other';
+}
+
+function highlightTradeInChart(tradeIndex) {
+  if (!detailChart || !currentTradeData) return;
+
+  const trades = currentTradeData.trades;
+  if (tradeIndex < 0 || tradeIndex >= trades.length) return;
+
+  const trade = trades[tradeIndex];
+
+  // 构造所有交易点位（扁平化）
+  const allPoints = [];
+  let globalIdx = 0;
+  trades.forEach((t, i) => {
+    if (t.amount > 0) {
+      allPoints.push({ seriesIdx: 1, dataIdx: globalIdx++, original: t, amount: t.amount });
+    } else if (t.amount < 0) {
+      allPoints.push({ seriesIdx: 2, dataIdx: globalIdx++, original: t, amount: Math.abs(t.amount) });
+    } else {
+      allPoints.push({ seriesIdx: 3, dataIdx: globalIdx++, original: t, amount: 1000 });
+    }
+  });
+
+  // 找到对应点位
+  const targetPoint = allPoints.find(p => p.original === trade);
+  if (!targetPoint) return;
+
+  // 使用 dispatchAction 高亮对应数据点
+  detailChart.dispatchAction({
+    type: 'showTip',
+    seriesIndex: targetPoint.seriesIdx,
+    dataIndex: targetPoint.dataIdx
+  });
+
+  detailChart.dispatchAction({
+    type: 'highlight',
+    seriesIndex: targetPoint.seriesIdx,
+    dataIndex: targetPoint.dataIdx
+  });
+}
+
+function clearHighlight() {
+  if (!detailChart || !currentTradeData) return;
+
+  detailChart.dispatchAction({
+    type: 'downplay',
+    seriesIndex: 1
+  });
+  detailChart.dispatchAction({
+    type: 'downplay',
+    seriesIndex: 2
+  });
+  detailChart.dispatchAction({
+    type: 'downplay',
+    seriesIndex: 3
+  });
+}
+
+function renderCategoryChart(data, chart, indexName) {
+  // 防御性检查
+  if (!data || !data.trades || !data.indexData || !data.indexData.points) {
+    console.error('renderCategoryChart: 数据不完整', data);
+    return;
+  }
+
+  const trades = data.trades;
+  currentTradeData = data;
+
+  // 按日期排序用于绘制
+  const sortedTrades = [...trades].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  // 计算每笔交易的指数位置
+  const indexPoints = data.indexData.points;
+
+  const tradePoints = sortedTrades.map(t => {
+    const date = t.date;
+    // 找到最近日期的指数值
+    let closest = indexPoints[0];
+    let minDiff = Infinity;
+    for (const p of indexPoints) {
+      const diff = Math.abs(new Date(p[0]) - new Date(date));
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = p;
+      }
+    }
+    return { ...t, indexValue: closest ? closest[1] : 1000, indexDate: closest ? closest[0] : date };
+  });
+
+  // 构建交易点位（使用 indexDate 对齐到指数日期轴）
+  const buyPoints = tradePoints
+    .filter(t => t.amount > 0)
+    .map(t => [t.indexDate, t.indexValue, Math.abs(t.amount), t]);
+  const sellPoints = tradePoints
+    .filter(t => t.amount < 0)
+    .map(t => [t.indexDate, t.indexValue, Math.abs(t.amount), t]);
+  const otherPoints = tradePoints
+    .filter(t => t.amount === 0)
+    .map(t => [t.indexDate, t.indexValue, 1000, t]);
+
+  const maxAmount = Math.max(...trades.map(t => Math.abs(t.amount)), 1);
+  const indexDisplayName = indexName || data.category;
+
+  const option = {
+    title: {
+      text: data.category + ' — ' + indexDisplayName + ' 指数与交易点位',
+      left: 'center',
+      textStyle: { fontSize: 16, fontWeight: 'normal' }
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'cross' },
+      formatter: function(params) {
+        let result = '<b>' + params[0].axisValue + '</b><br/>';
+        params.forEach(p => {
+          if (p.seriesName === '指数') {
+            result += `${p.marker} ${p.seriesName}: <b>${p.value[1]}</b><br/>`;
+          } else {
+            const t = p.value[3];
+            if (t) {
+              const dirColor = t.amount > 0 ? '#2e7d32' : '#c62828';
+              result += `<span style="color:${dirColor}">${p.marker} ${p.seriesName}</span><br/>`;
+              result += `&nbsp;&nbsp;标的: ${t.name} (${t.code})<br/>`;
+              result += `&nbsp;&nbsp;方向: ${t.direction}<br/>`;
+              result += `&nbsp;&nbsp;份额: ${t.shares}<br/>`;
+              result += `&nbsp;&nbsp;金额: ¥${Math.abs(t.amount).toFixed(2)}<br/>`;
+              if (t.profit) result += `&nbsp;&nbsp;收益: ¥${t.profit.toFixed(2)}<br/>`;
+              if (t.returnRate) result += `&nbsp;&nbsp;收益率: ${t.returnRate}<br/>`;
+            }
+          }
+        });
+        return result;
+      }
+    },
+    legend: {
+      top: 40,
+      data: ['指数', '买入/定投', '卖出/分红', '其他'],
+      selected: { '指数': true, '买入/定投': true, '卖出/分红': true, '其他': true }
+    },
+    grid: { left: 60, right: 60, top: 90, bottom: 60 },
+    xAxis: {
+      type: 'category',
+      data: data.indexData.dates,
+      axisLabel: { rotate: 45, fontSize: 11 }
+    },
+    yAxis: {
+      type: 'value',
+      scale: true,
+      name: '指数值',
+      splitLine: { lineStyle: { type: 'dashed', color: '#eee' } }
+    },
+    dataZoom: [
+      { type: 'inside', start: 0, end: 100 },
+      { type: 'slider', height: 20, bottom: 10 }
+    ],
+    series: [
+      {
+        name: '指数',
+        type: 'line',
+        smooth: true,
+        data: data.indexData.points,
+        lineStyle: { color: '#667eea', width: 2 },
+        itemStyle: { color: '#667eea' },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(102,126,234,0.3)' },
+              { offset: 1, color: 'rgba(102,126,234,0.02)' }
+            ]
+          }
+        },
+        symbol: 'none',
+        z: 1
+      },
+      {
+        name: '买入/定投',
+        type: 'scatter',
+        data: buyPoints,
+        symbolSize: function(val) {
+          return Math.max(6, Math.min(18, (val[2] / maxAmount) * 18 + 6));
+        },
+        itemStyle: {
+          color: 'rgba(46,125,50,0.75)',
+          borderColor: '#2e7d32',
+          borderWidth: 1,
+          shadowBlur: 3,
+          shadowColor: 'rgba(46,125,50,0.3)'
+        },
+        z: 3
+      },
+      {
+        name: '卖出/分红',
+        type: 'scatter',
+        data: sellPoints,
+        symbolSize: function(val) {
+          return Math.max(6, Math.min(18, (val[2] / maxAmount) * 18 + 6));
+        },
+        itemStyle: {
+          color: 'rgba(198,40,40,0.75)',
+          borderColor: '#c62828',
+          borderWidth: 1,
+          shadowBlur: 3,
+          shadowColor: 'rgba(198,40,40,0.3)'
+        },
+        z: 3
+      },
+      {
+        name: '其他',
+        type: 'scatter',
+        data: otherPoints,
+        symbolSize: 8,
+        itemStyle: {
+          color: 'rgba(21,101,192,0.75)',
+          borderColor: '#1565c0',
+          borderWidth: 1
+        },
+        z: 3
+      }
+    ]
+  };
+
+  chart.setOption(option, true);
+
+  // 图表点击事件 - 点击圆圈时高亮表格对应行
+  chart.off('click');
+  chart.on('click', function(params) {
+    if (params.value && params.value[3]) {
+      const clickedTrade = params.value[3];
+      // 在表格中查找（表格按日期倒序排列）
+      const tableRows = document.querySelectorAll('#tradeTable tbody tr');
+      for (let i = 0; i < tableRows.length; i++) {
+        const row = tableRows[i];
+        if (row.dataset.date === clickedTrade.date && row.dataset.code === clickedTrade.code) {
+          // 清除并高亮
+          tableRows.forEach(r => r.classList.remove('highlighted'));
+          row.classList.add('highlighted');
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          break;
+        }
+      }
+    }
+  });
+}
+
+function highlightTableRow(index) {
+  const tbody = document.querySelector('#tradeTable tbody');
+  if (!tbody) return;
+
+  // 清除之前的选中状态
+  tbody.querySelectorAll('tr').forEach(row => row.classList.remove('highlighted'));
+
+  // 高亮对应行
+  const rows = tbody.querySelectorAll('tr');
+  if (rows[index]) {
+    rows[index].classList.add('highlighted');
+    rows[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderTradeTable(data) {
+  if (!data || !data.trades) {
+    document.getElementById('tradeTable').innerHTML = '<p>暂无交易数据</p>';
+    return;
+  }
+
+  // 按日期倒序
+  const trades = [...data.trades].sort((a, b) => new Date(b.date) - new Date(a.date));
+  const html = `
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>日期</th>
+            <th>标的</th>
+            <th>方向</th>
+            <th>份额</th>
+            <th>金额</th>
+            <th>成本</th>
+            <th>收益</th>
+            <th>收益率</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${trades.map((t, idx) => `
+            <tr data-idx="${idx}" data-date="${t.date}" data-code="${t.code}">
+              <td>${idx + 1}</td>
+              <td>${t.date}</td>
+              <td>${t.name || '-'} (${t.code || '-'})</td>
+              <td><span class="${getTagClass(t.direction || '')}">${t.direction || '-'}</span></td>
+              <td>${t.shares || 0}</td>
+              <td class="${(t.amount || 0) >= 0 ? 'positive' : 'negative'}">¥${Math.abs(t.amount || 0).toFixed(2)}</td>
+              <td>¥${Math.abs(t.cost || 0).toFixed(2)}</td>
+              <td class="${(t.profit || 0) >= 0 ? 'positive' : 'negative'}">${t.profit ? '¥' + t.profit.toFixed(2) : '-'}</td>
+              <td>${t.returnRate || '-'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('tradeTable').innerHTML = html;
+
+  // 添加表格行点击事件委托
+  const tbody = document.querySelector('#tradeTable tbody');
+  if (tbody) {
+    tbody.onclick = (e) => {
+      const row = e.target.closest('tr');
+      if (row) {
+        const idx = parseInt(row.dataset.idx);
+        const date = row.dataset.date;
+        const code = row.dataset.code;
+        onTradeRowClick(idx, date, code);
+      }
+    };
+  }
+}
+
+// 点击交易记录行时，同步高亮图表上的圆圈
+function onTradeRowClick(idx, date, code) {
+  if (!detailChart || !currentTradeData) return;
+
+  // 清除之前的选中
+  document.querySelectorAll('#tradeTable tbody tr').forEach(row => row.classList.remove('highlighted'));
+
+  // 高亮当前行
+  const rows = document.querySelectorAll('#tradeTable tbody tr');
+  if (rows[idx]) {
+    rows[idx].classList.add('highlighted');
+  }
+
+  // 找到对应的交易数据（用date+code作为唯一标识）
+  const trade = currentTradeData.trades.find(t => t.date === date && t.code === code);
+  if (!trade) return;
+
+  // 按日期排序（与renderCategoryChart保持一致）
+  const sortedTrades = [...currentTradeData.trades].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  // 计算每个系列中的交易（与renderCategoryChart逻辑保持一致）
+  // 注意：renderCategoryChart中用 t.amount > 0 作为买入判断
+  const buyTradesSorted = sortedTrades.filter(t => t.amount > 0);
+  const sellTradesSorted = sortedTrades.filter(t => t.amount < 0);
+  const otherTradesSorted = sortedTrades.filter(t => t.amount === 0);
+
+  let seriesIdx = 0;
+  let dataIdx = -1;
+
+  // 查找该交易在哪个系列中，以及其索引
+  const buyIdx = buyTradesSorted.findIndex(t => t === trade);
+  if (buyIdx >= 0) { seriesIdx = 1; dataIdx = buyIdx; }
+  else {
+    const sellIdx = sellTradesSorted.findIndex(t => t === trade);
+    if (sellIdx >= 0) { seriesIdx = 2; dataIdx = sellIdx; }
+    else {
+      const otherIdx = otherTradesSorted.findIndex(t => t === trade);
+      if (otherIdx >= 0) { seriesIdx = 3; dataIdx = otherIdx; }
+    }
+  }
+
+  if (dataIdx >= 0) {
+    // 先高亮图表对应点
+    detailChart.dispatchAction({ type: 'highlight', seriesIndex: seriesIdx, dataIndex: dataIdx });
+    detailChart.dispatchAction({ type: 'showTip', seriesIndex: seriesIdx, dataIndex: dataIdx });
+  }
+}
+
+async function selectCategory(categoryName, indexCode) {
+  // 确保 indexCode 有默认值
+  if (!indexCode) {
+    indexCode = document.getElementById('indexSelect')?.value || '1.000001';
+  }
+
+  const idxName = INDEX_LIST.find(i => i.code === indexCode)?.name || '上证指数';
+
+  // 更新选择器的值
+  const categorySelect = document.getElementById('categorySelect');
+  if (categorySelect) categorySelect.value = categoryName;
+
+  if (!detailChart) detailChart = echarts.init(document.getElementById('detailChart'));
+  detailChart.showLoading();
+
+  try {
+    const resp = await fetch('/api/category/' + encodeURIComponent(categoryName) + '?index=' + encodeURIComponent(indexCode));
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+
+    detailChart.hideLoading();
+    renderCategoryChart(data, detailChart, idxName);
+    renderTradeTable(data);
+
+    // 更新数据来源显示
+    const sourceEl = document.getElementById('dataSource');
+    if (data.indexSource === 'eastmoney') {
+      sourceEl.innerHTML = '指数来源: <a href="https://www.eastmoney.com" target="_blank">东方财富</a>';
+    } else {
+      sourceEl.innerHTML = '指数来源: 模拟数据 (真实指数数据获取失败)';
+    }
+  } catch (e) {
+    console.error('加载分类数据失败:', e);
+    detailChart.hideLoading();
+    document.getElementById('detailChart').innerHTML =
+      '<div class="loading">加载数据失败: ' + e.message + '<br>请检查服务是否运行或稍后重试</div>';
+  }
+}
+
+async function refreshData() {
+  try {
+    const resp = await fetch('/api/refresh');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    await loadSummary();
+    const categorySel = document.getElementById('categorySelect').value;
+    const indexSel = document.getElementById('indexSelect').value;
+    if (categorySel) selectCategory(categorySel, indexSel);
+  } catch (e) {
+    console.error('刷新数据失败:', e);
+  }
+}
+
+window.addEventListener('resize', () => {
+  detailChart && detailChart.resize();
+});
+
+// 初始化
+(async function init() {
+  await initIndexSelect();
+  await loadSummary();
+  if (summaryData && summaryData.categories && summaryData.categories.length > 0) {
+    const first = summaryData.categories[0];
+    const defaultIndex = document.getElementById('indexSelect').value || (INDEX_LIST[0] && INDEX_LIST[0].code) || '1.000300';
+    selectCategory(first, defaultIndex);
+  }
+})();
+</script>
+</body>
+</html>
